@@ -2,6 +2,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol, Optional, Sequence, Generic, TypeVar
+from .models import (
+    AccountDTO,
+    BalanceEntryDTO,
+    TransactionDTO,
+    ConsentDTO,
+    ConsentRequestResultDTO,
+)
 
 # Generic Page[T]
 T = TypeVar("T")
@@ -26,19 +33,17 @@ class LinkContext:
 
 class BankRepo(Protocol):
 
-
-    # --- Accounts ---
-    def get_accounts(self, link: LinkContext) -> Sequence["AccountDTO"]:
+    def get_accounts(self, link: LinkContext) -> Sequence[AccountDTO]:
         """GET /accounts"""
 
-    def get_account_details(self, account_id: str, link: LinkContext) -> "AccountDTO":
+    def get_account_details(self, account_id: str, link: LinkContext) -> AccountDTO:
         """GET /accounts/{account_id}"""
 
-    # --- Balances ---
-    def get_balance(self, account_id: str, link: LinkContext) -> "BalanceDTO":
+
+    def get_balance(self, account_id: str, link: LinkContext) -> BalanceEntryDTO:
         """GET /accounts/{account_id}/balances"""
 
-    # --- Transactions ---
+
     def get_transactions(
         self,
         account_id: str,
@@ -48,23 +53,17 @@ class BankRepo(Protocol):
         to_booking_date_time: Optional[datetime] = None,
         page: int = 1,
         limit: int = 50,
-    ) -> Page["TransactionDTO"]:
+    ) -> Page[TransactionDTO]:
         """GET /accounts/{account_id}/transactions"""
 
-    # --- Consents ---
+
     def create_consent(
         self,
         link: LinkContext,
         permissions: Sequence[str],
         transaction_from: Optional[datetime] = None,
         transaction_to: Optional[datetime] = None,
-    ) -> "ConsentDTO":
+    ) -> ConsentRequestResultDTO:
         """POST /account-consents/request"""
 
-    def sign_consent(
-        self,
-        consent_id: str,
-        *,
-        approve: bool,
-    ) -> "ConsentDTO":
-        """POST /account-consents/sign"""
+    def get_consent(self, consent_id: str, link: LinkContext) -> ConsentDTO: ...
