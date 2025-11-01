@@ -1,6 +1,6 @@
 from functools import lru_cache
 from typing import Dict, Optional
-from pydantic import BaseSettings
+from pydantic_settings import BaseSettings
 
 class AppSettings(BaseSettings):
     OUR_BANK_CODE: str = "bank-mate"
