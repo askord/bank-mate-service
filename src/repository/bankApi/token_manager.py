@@ -4,9 +4,9 @@ import time
 import asyncio
 from typing import Dict, Tuple
 
-from .http_client import AsyncHttpClient          # твой асинхронный http-клиент
-from .registry import get_registry            # base_url, client_id, client_secret
-from .errors import BankApiUnavailable              # твои доменные ошибки
+from .http_client import AsyncHttpClient
+from .registry import get_registry
+from .errors import BankApiUnavailable
 
 SAFETY_SEC = 120.0           # предобновление
 DEFAULT_TTL = 24 * 3600.0    # 24 часа
@@ -14,8 +14,8 @@ DEFAULT_TTL = 24 * 3600.0    # 24 часа
 class AsyncTokenManager:
     def __init__(self, http: AsyncHttpClient):
         self._http = http
-        self._cache: Dict[str, Tuple[str, float]] = {}     # bank_code -> (token, expires_at_epoch)
-        self._locks: Dict[str, asyncio.Lock] = {}          # per-bank локи
+        self._cache: Dict[str, Tuple[str, float]] = {}
+        self._locks: Dict[str, asyncio.Lock] = {}
 
     async def get(self, bank_code: str) -> str:
         token, exp = self._cache.get(bank_code, (None, 0.0))

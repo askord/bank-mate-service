@@ -1,4 +1,3 @@
-# backend/app/repositories/bank/models.py
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -63,7 +62,6 @@ class ConsentDTO:
 
 @dataclass(frozen=True)
 class ConsentRequestResultDTO:
-
     request_id: str
     consent_id: str
     status: str
