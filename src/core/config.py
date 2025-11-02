@@ -1,8 +1,9 @@
 from functools import lru_cache
-from pydantic import BaseSettings
+from typing import Dict, Optional
+from pydantic_settings import BaseSettings
 
 class AppSettings(BaseSettings):
-    OUR_BANK_CODE: str = "agg"
+    OUR_BANK_CODE: str = "bank-mate"
 
     VBANK_BASE_URL: str
     VBANK_CLIENT_ID: str
