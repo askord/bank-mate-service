@@ -36,7 +36,7 @@ def map_accounts_list(body: Dict[str,Any]) -> List[AccountDTO]:
         identifiers_raw: Sequence[Dict[str,Any]] = raw.get('account',[])
         identifiers: Tuple[AccountIdentifier,...] = tuple(
         AccountIdentifier(
-            scheme_name=i.get('scheme_name') or "",
+            scheme_name=i.get('schemeName') or "",
             identification=i.get('identification') or "",
             name=i.get('name'),
         ) for i in identifiers_raw
@@ -48,7 +48,7 @@ def map_accounts_list(body: Dict[str,Any]) -> List[AccountDTO]:
             account_type=raw.get('accountType'),
             account_sub_type=raw.get('accountSubType'),
             nickname=raw.get('nickname'),
-            opening_date=_to_dt(raw.get('openingDate')),
+            opening_date=_to_date(raw.get('openingDate')),
             identifiers=identifiers,
             description=None
         ))
@@ -98,3 +98,42 @@ def map_transactions(body: Dict[str,Any], page:int, limit:int) -> Page[Transacti
     if isinstance(total_pages, int) and total_pages > 0:
         has_next = page < total_pages
     return Page(page=page, limit=limit, has_next=has_next, items=out)
+
+
+def map_account_balances(body: Dict[str,Any]) -> List[BalanceEntryDTO]:
+    data = body.get('data',{}).get('balance',[]) or []
+    out: List[BalanceEntryDTO] = []
+    for raw in data:
+        amt = raw.get('amount') or {}
+        out.append(BalanceEntryDTO(
+            account_id=raw.get('accountId') or "",
+            balance_type=raw.get('type') or "",
+            as_of=_to_dt(raw.get('dateTime')) or datetime.min.replace(tzinfo=None),
+            amount=_to_decimal(amt.get('amount')),
+            currency=amt.get('currency') or "",
+            credit_debit=raw.get('creditDebitIndicator') or "",
+        ))
+
+    return out
+
+def map_consent_request_result(body: Dict[str, Any]) -> ConsentRequestResultDTO:
+    return ConsentRequestResultDTO(
+        request_id=body.get("request_id") or "",
+        consent_id=body.get("consent_id") or "",
+        status=body.get("status") or "",
+        created_at=_to_dt(body.get("created_at")) or datetime.min.replace(tzinfo=None),
+        auto_approved=bool(body.get("auto_approved", False)),
+        message=body.get("message"),
+    )
+
+
+def map_consent(body: Dict[str, Any]) -> ConsentDTO:
+    data = body.get("data") or {}
+    return ConsentDTO(
+        consent_id=data.get("consentId") or "",
+        status=data.get("status") or "",
+        permissions=tuple(data.get("permissions") or ()),
+        creation_dt =_to_dt(data.get("creationDateTime")) or datetime.min.replace(tzinfo=None),
+        status_update_dt =_to_dt(data.get("statusUpdateDateTime")) or datetime.min.replace(tzinfo=None),
+        expiration_dt =_to_dt(data.get("expirationDateTime")),
+    )

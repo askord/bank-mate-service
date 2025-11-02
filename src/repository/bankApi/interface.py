@@ -26,25 +26,25 @@ class Page(Generic[T]):
 @dataclass(frozen=True)
 class LinkContext:
     bank_code: str             # куда обращаемся (vbank / abank / sbank)
-    client_id_in_bank: str     # id клиента в банке-владельце
-    consent_id: str            # X-Consent-Id
-    requesting_bank: str       # наш код агрегатора (X-Requesting-Bank)
+    client_id_in_bank: str
+    requesting_bank: str
+    consent_id: Optional[str] = None
 
 
 class BankRepo(Protocol):
 
-    def get_accounts(self, link: LinkContext) -> Sequence[AccountDTO]:
+    async def get_accounts(self, link: LinkContext) -> Sequence[AccountDTO]:
         """GET /accounts"""
 
-    def get_account_details(self, account_id: str, link: LinkContext) -> AccountDTO:
+    async def get_account_details(self, account_id: str, link: LinkContext) -> AccountDTO:
         """GET /accounts/{account_id}"""
 
 
-    def get_balance(self, account_id: str, link: LinkContext) -> BalanceEntryDTO:
+    async def get_balance(self, account_id: str, link: LinkContext) -> Sequence[BalanceEntryDTO]:
         """GET /accounts/{account_id}/balances"""
 
 
-    def get_transactions(
+    async def get_transactions(
         self,
         account_id: str,
         link: LinkContext,
@@ -57,13 +57,14 @@ class BankRepo(Protocol):
         """GET /accounts/{account_id}/transactions"""
 
 
-    def create_consent(
+    async def create_consent(
         self,
         link: LinkContext,
         permissions: Sequence[str],
-        transaction_from: Optional[datetime] = None,
-        transaction_to: Optional[datetime] = None,
+        reason: str = "",
+        requesting_bank_name: Optional[str] = None,
     ) -> ConsentRequestResultDTO:
         """POST /account-consents/request"""
 
-    def get_consent(self, consent_id: str, link: LinkContext) -> ConsentDTO: ...
+
+    async def get_consent(self, consent_id: str, link: LinkContext) -> ConsentDTO: ...

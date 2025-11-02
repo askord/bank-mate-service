@@ -1,4 +1,3 @@
-# backend/app/repositories/bank/models.py
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -56,11 +55,13 @@ class TransactionDTO:
 class ConsentDTO:
     consent_id: str
     status: str
-    permissions: Tuple[str, ...] = tuple()
+    permissions: Tuple[str, ...]
+    creation_dt: datetime
+    status_update_dt: datetime
+    expiration_dt: Optional[datetime] = None
 
 @dataclass(frozen=True)
 class ConsentRequestResultDTO:
-
     request_id: str
     consent_id: str
     status: str
