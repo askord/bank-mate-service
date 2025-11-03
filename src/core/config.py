@@ -1,9 +1,11 @@
 from functools import lru_cache
 from typing import Dict, Optional
+
+from pydantic import Field
 from pydantic_settings import BaseSettings
 
 class AppSettings(BaseSettings):
-    OUR_BANK_CODE: str = "bank-mate"
+    REQUESTING_BANK: str = Field("team079")
 
     VBANK_BASE_URL: str
     VBANK_CLIENT_ID: str
